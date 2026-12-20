@@ -1,0 +1,41 @@
+plugins {
+    kotlin("multiplatform")
+    kotlin("plugin.serialization")
+    id("com.android.kotlin.multiplatform.library")
+    id("app.cash.sqldelight")
+}
+
+kotlin {
+    androidLibrary {
+        namespace = "com.example.ideagraph.shared"
+        compileSdk = 36
+        minSdk = 24
+    }
+
+    iosArm64()
+    iosSimulatorArm64()
+    iosX64()
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation("io.insert-koin:koin-core:4.1.1")
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+            implementation("app.cash.sqldelight:runtime:2.1.0")
+        }
+        androidMain.dependencies {
+            implementation("app.cash.sqldelight:android-driver:2.1.0")
+        }
+        iosMain.dependencies {
+            implementation("app.cash.sqldelight:native-driver:2.1.0")
+        }
+    }
+}
+
+sqldelight {
+    databases {
+        create("IdeaGraphDatabase") {
+            packageName.set("com.example.ideagraph.shared.db")
+        }
+    }
+}
