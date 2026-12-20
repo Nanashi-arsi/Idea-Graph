@@ -14,7 +14,9 @@ kotlin {
         namespace = "com.example.ideagraph.shared"
         compileSdk = 36
         minSdk = 24
-        withHostTest {}
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
 
     iosArm64()
@@ -34,7 +36,7 @@ kotlin {
             implementation(kotlin("test"))
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
         }
-        androidHostTest.dependencies {
+        getByName("androidHostTest").dependencies {
             implementation("app.cash.sqldelight:sqlite-driver:2.1.0")
         }
         androidMain.dependencies {
