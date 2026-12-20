@@ -68,10 +68,13 @@ getLink:
 SELECT * FROM idea_link WHERE id = ?;
 
 listLinks:
-SELECT * FROM idea_link ORDER BY created_at DESC, id;
+SELECT idea_link.* FROM idea_link JOIN idea ON idea.id = idea_link.from_idea_id
+ORDER BY idea_link.created_at DESC, idea_link.id;
 
 selectLinksForIdea:
-SELECT * FROM idea_link WHERE from_idea_id = :ideaId OR to_idea_id = :ideaId ORDER BY created_at DESC, id;
+SELECT idea_link.* FROM idea_link JOIN idea ON idea.id = idea_link.from_idea_id
+WHERE idea_link.from_idea_id = :ideaId OR idea_link.to_idea_id = :ideaId
+ORDER BY idea_link.created_at DESC, idea_link.id;
 
 createTag:
 INSERT INTO tag(id, name) VALUES (?, ?);

@@ -7,8 +7,10 @@ import com.example.ideagraph.shared.domain.model.IdeaLink
 import com.example.ideagraph.shared.domain.model.Tag
 import com.example.ideagraph.shared.domain.usecase.SuggestLinksUseCase
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.Instant
@@ -139,10 +141,44 @@ class SqlDelightRepositoryTest {
                 if (values.isEmpty()) changedLinks.complete(Unit)
             }
         }
-        withTimeout(5000) { initialIdeas.await(); initialLinks.await() }
+        withContext(Dispatchers.Default) {
+            withTimeout(5000) { initialIdeas.await(); initialLinks.await() }
+        }
         ideas.delete("a")
-        withTimeout(5000) { changedIdeas.await(); changedLinks.await() }
+        withContext(Dispatchers.Default) {
+            withTimeout(5000) { changedIdeas.await(); changedLinks.await() }
+        }
         ideasJob.cancel(); linksJob.cancel()
+    }
+
+    @Test
+    fun cascadeDeleteNotifiesBothLinkQueries() = runTest {
+        ideas.create(idea("a")); ideas.create(idea("b"))
+        links.create(link("ab", "a", "b"))
+        val initialAll = CompletableDeferred<Unit>()
+        val initialForIdea = CompletableDeferred<Unit>()
+        val changedAll = CompletableDeferred<Unit>()
+        val changedForIdea = CompletableDeferred<Unit>()
+        val allJob = launch {
+            links.listAll().collect { values ->
+                if (values.size == 1) initialAll.complete(Unit)
+                if (values.isEmpty()) changedAll.complete(Unit)
+            }
+        }
+        val forIdeaJob = launch {
+            links.listForIdea("b").collect { values ->
+                if (values.size == 1) initialForIdea.complete(Unit)
+                if (values.isEmpty()) changedForIdea.complete(Unit)
+            }
+        }
+        withContext(Dispatchers.Default) {
+            withTimeout(5000) { initialAll.await(); initialForIdea.await() }
+        }
+        db.ideaGraphQueries.deleteIdea("a")
+        withContext(Dispatchers.Default) {
+            withTimeout(5000) { changedAll.await(); changedForIdea.await() }
+        }
+        allJob.cancel(); forIdeaJob.cancel()
     }
 
     @Test
