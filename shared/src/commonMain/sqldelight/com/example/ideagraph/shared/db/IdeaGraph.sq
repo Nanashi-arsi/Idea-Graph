@@ -99,3 +99,16 @@ DELETE FROM idea_tag WHERE idea_id = ? AND tag_id = ?;
 
 selectTagsForIdea:
 SELECT tag.* FROM tag JOIN idea_tag ON tag.id = idea_tag.tag_id WHERE idea_tag.idea_id = ? ORDER BY tag.name;
+
+
+listIdeaTags:
+SELECT * FROM idea_tag;
+
+removeAllTagsForIdea:
+DELETE FROM idea_tag WHERE idea_id = ?;
+
+removeTagFromAllIdeas:
+DELETE FROM idea_tag WHERE tag_id = ?;
+
+deleteLinksForIdea:
+DELETE FROM idea_link WHERE from_idea_id = :ideaId OR to_idea_id = :ideaId;
