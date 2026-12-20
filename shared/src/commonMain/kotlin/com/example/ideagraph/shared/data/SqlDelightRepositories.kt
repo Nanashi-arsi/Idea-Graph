@@ -21,21 +21,27 @@ class SqlDelightIdeaRepository(
 ) : IdeaRepository {
     private val queries = database.ideaGraphQueries
 
-    override suspend fun create(idea: Idea) = transaction.run {
-        queries.createIdea(idea.id, idea.title, idea.body, idea.createdAt.toString(), idea.updatedAt.toString())
-        replaceTags(idea)
+    override suspend fun create(idea: Idea) {
+        transaction.run {
+            queries.createIdea(idea.id, idea.title, idea.body, idea.createdAt.toString(), idea.updatedAt.toString())
+            replaceTags(idea)
+        }
     }
 
-    override suspend fun update(idea: Idea) = transaction.run {
-        check(queries.getIdea(idea.id).executeAsOneOrNull() != null) { "Idea not found: ${idea.id}" }
-        queries.updateIdea(idea.title, idea.body, idea.updatedAt.toString(), idea.id)
-        replaceTags(idea)
+    override suspend fun update(idea: Idea) {
+        transaction.run {
+            check(queries.getIdea(idea.id).executeAsOneOrNull() != null) { "Idea not found: ${idea.id}" }
+            queries.updateIdea(idea.title, idea.body, idea.updatedAt.toString(), idea.id)
+            replaceTags(idea)
+        }
     }
 
-    override suspend fun delete(id: String) = transaction.run {
-        queries.deleteLinksForIdea(id)
-        queries.removeAllTagsForIdea(id)
-        queries.deleteIdea(id)
+    override suspend fun delete(id: String) {
+        transaction.run {
+            queries.deleteLinksForIdea(id)
+            queries.removeAllTagsForIdea(id)
+            queries.deleteIdea(id)
+        }
     }
 
     override suspend fun get(id: String): Idea? = transaction.run {
@@ -88,10 +94,14 @@ class SqlDelightLinkRepository(
 ) : LinkRepository {
     private val queries = database.ideaGraphQueries
 
-    override suspend fun create(link: IdeaLink) = transaction.run {
-        queries.createLink(link.id, link.fromIdeaId, link.toIdeaId, link.label, link.createdAt.toString())
+    override suspend fun create(link: IdeaLink) {
+        transaction.run {
+            queries.createLink(link.id, link.fromIdeaId, link.toIdeaId, link.label, link.createdAt.toString())
+        }
     }
-    override suspend fun delete(id: String) = transaction.run { queries.deleteLink(id) }
+    override suspend fun delete(id: String) {
+        transaction.run { queries.deleteLink(id) }
+    }
     override fun listForIdea(ideaId: String): Flow<List<IdeaLink>> =
         queries.selectLinksForIdea(ideaId, ::link).asFlow().mapToList(Dispatchers.Default)
     override fun listAll(): Flow<List<IdeaLink>> = queries.listLinks(::link).asFlow().mapToList(Dispatchers.Default)
@@ -103,10 +113,14 @@ class SqlDelightTagRepository(
 ) : TagRepository {
     private val queries = database.ideaGraphQueries
 
-    override suspend fun create(tag: Tag) = transaction.run { queries.createTag(tag.id, tag.name) }
-    override suspend fun delete(id: String) = transaction.run {
-        queries.removeTagFromAllIdeas(id)
-        queries.deleteTag(id)
+    override suspend fun create(tag: Tag) {
+        transaction.run { queries.createTag(tag.id, tag.name) }
+    }
+    override suspend fun delete(id: String) {
+        transaction.run {
+            queries.removeTagFromAllIdeas(id)
+            queries.deleteTag(id)
+        }
     }
     override fun list(): Flow<List<Tag>> = queries.listTags(::tag).asFlow().mapToList(Dispatchers.Default)
     override suspend fun findByName(name: String): Tag? =

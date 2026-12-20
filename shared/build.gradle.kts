@@ -41,6 +41,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation("app.cash.sqldelight:android-driver:2.1.0")
+            implementation("androidx.sqlite:sqlite-framework:2.5.1")
         }
         iosMain.dependencies {
             implementation("app.cash.sqldelight:native-driver:2.1.0")
