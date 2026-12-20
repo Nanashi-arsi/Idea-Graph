@@ -2,7 +2,7 @@
     <application
         android:name=".IdeaGraphApplication"
         android:allowBackup="false"
-        android:label="Idea Graph"
+        android:label="@string/app_name"
         android:theme="@style/Theme.IdeaGraph">
         <activity
             android:name=".MainActivity"
