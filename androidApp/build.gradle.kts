@@ -25,6 +25,12 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        optIn.add("kotlin.time.ExperimentalTime")
+    }
+}
+
 dependencies {
     implementation(project(":shared"))
     implementation(platform("androidx.compose:compose-bom:2025.12.01"))
