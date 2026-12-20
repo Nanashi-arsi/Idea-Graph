@@ -1,0 +1,101 @@
+CREATE TABLE idea (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE idea_link (
+    id TEXT NOT NULL PRIMARY KEY,
+    from_idea_id TEXT NOT NULL REFERENCES idea(id) ON DELETE CASCADE,
+    to_idea_id TEXT NOT NULL REFERENCES idea(id) ON DELETE CASCADE,
+    label TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE tag (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE idea_tag (
+    idea_id TEXT NOT NULL REFERENCES idea(id) ON DELETE CASCADE,
+    tag_id TEXT NOT NULL REFERENCES tag(id) ON DELETE CASCADE,
+    PRIMARY KEY (idea_id, tag_id)
+);
+
+CREATE INDEX idea_title_idx ON idea(title);
+CREATE INDEX idea_link_from_idx ON idea_link(from_idea_id);
+CREATE INDEX idea_link_to_idx ON idea_link(to_idea_id);
+CREATE INDEX idea_tag_tag_idx ON idea_tag(tag_id);
+
+createIdea:
+INSERT INTO idea(id, title, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?);
+
+updateIdea:
+UPDATE idea SET title = ?, body = ?, updated_at = ? WHERE id = ?;
+
+deleteIdea:
+DELETE FROM idea WHERE id = ?;
+
+getIdea:
+SELECT * FROM idea WHERE id = ?;
+
+listIdeas:
+SELECT * FROM idea ORDER BY created_at DESC, id;
+
+searchIdeas:
+SELECT * FROM idea WHERE title LIKE '%' || :query || '%' OR body LIKE '%' || :query || '%'
+OR EXISTS (SELECT 1 FROM idea_tag JOIN tag ON tag.id = idea_tag.tag_id
+           WHERE idea_tag.idea_id = idea.id AND tag.name LIKE '%' || :query || '%')
+ORDER BY created_at DESC, id;
+
+selectIdeasByTag:
+SELECT idea.* FROM idea JOIN idea_tag ON idea.id = idea_tag.idea_id
+JOIN tag ON tag.id = idea_tag.tag_id WHERE tag.name = ? ORDER BY idea.created_at DESC, idea.id;
+
+createLink:
+INSERT INTO idea_link(id, from_idea_id, to_idea_id, label, created_at) VALUES (?, ?, ?, ?, ?);
+
+updateLink:
+UPDATE idea_link SET from_idea_id = ?, to_idea_id = ?, label = ? WHERE id = ?;
+
+deleteLink:
+DELETE FROM idea_link WHERE id = ?;
+
+getLink:
+SELECT * FROM idea_link WHERE id = ?;
+
+listLinks:
+SELECT * FROM idea_link ORDER BY created_at DESC, id;
+
+selectLinksForIdea:
+SELECT * FROM idea_link WHERE from_idea_id = :ideaId OR to_idea_id = :ideaId ORDER BY created_at DESC, id;
+
+createTag:
+INSERT INTO tag(id, name) VALUES (?, ?);
+
+updateTag:
+UPDATE tag SET name = ? WHERE id = ?;
+
+deleteTag:
+DELETE FROM tag WHERE id = ?;
+
+getTag:
+SELECT * FROM tag WHERE id = ?;
+
+findTagByName:
+SELECT * FROM tag WHERE name = ?;
+
+listTags:
+SELECT * FROM tag ORDER BY name;
+
+addTagToIdea:
+INSERT INTO idea_tag(idea_id, tag_id) VALUES (?, ?);
+
+removeTagFromIdea:
+DELETE FROM idea_tag WHERE idea_id = ? AND tag_id = ?;
+
+selectTagsForIdea:
+SELECT tag.* FROM tag JOIN idea_tag ON tag.id = idea_tag.tag_id WHERE idea_tag.idea_id = ? ORDER BY tag.name;

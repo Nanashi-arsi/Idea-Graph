@@ -6,6 +6,10 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        optIn.add("kotlin.time.ExperimentalTime")
+    }
+
     androidLibrary {
         namespace = "com.example.ideagraph.shared"
         compileSdk = 36
@@ -19,9 +23,14 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation("io.insert-koin:koin-core:4.1.1")
-            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
+            api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
             implementation("app.cash.sqldelight:runtime:2.1.0")
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
         }
         androidMain.dependencies {
             implementation("app.cash.sqldelight:android-driver:2.1.0")
